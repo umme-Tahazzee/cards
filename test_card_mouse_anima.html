@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Stacked 3D Cards — Hubohu Style</title>
+<style>
+  :root{
+    --w: 360px;
+    --h: 460px;
+    --radius: 18px;
+    --bg: #05060a;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: Inter, Poppins, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: radial-gradient(1200px 600px at 10% 10%, rgba(107,93,214,0.08), transparent 8%),
+                linear-gradient(180deg,#07101a 0%, #05060a 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    color:#fff;
+  }
+
+  /* Scene (perspective) */
+  .scene {
+    width: var(--w);
+    height: var(--h);
+    perspective: 1600px; /* strong perspective for visible depth */
+    position: relative;
+  }
+
+  /* Glow plate behind stack */
+  .glow {
+    position:absolute;
+    inset: -12% -18%;
+    background: linear-gradient(90deg, rgba(0,255,176,0.12), rgba(107,93,214,0.12));
+    filter: blur(36px) saturate(120%);
+    border-radius: calc(var(--radius) * 1.6);
+    z-index: 0;
+    pointer-events:none;
+  }
+
+  /* container that will receive mouse transforms */
+  .stack {
+    width:100%;
+    height:100%;
+    transform-style: preserve-3d;
+    position:relative;
+    cursor: grab;
+  }
+
+  /* Generic card style */
+  .card {
+    position:absolute;
+    width:100%;
+    height:100%;
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, rgba(13,18,30,0.96), rgba(6,10,18,0.98));
+    border: 1px solid rgba(255,255,255,0.04);
+    box-shadow: 0 18px 50px rgba(2,6,23,0.7);
+    overflow:hidden;
+    transform-origin: center center;
+    transition: transform 400ms cubic-bezier(.15,.9,.2,1), box-shadow 300ms;
+    will-change: transform;
+    display:flex;
+    align-items:flex-start;
+    padding:22px;
+    z-index:2;
+  }
+
+  /* The stacked background layers (back & mid) — visually like more cards */
+  .card.back {
+    z-index: 1;
+    opacity: 0.95;
+    pointer-events: none;
+    filter: blur(0.6px);
+    background: linear-gradient(180deg, rgba(12,16,26,0.9), rgba(8,12,18,0.9));
+    border:1px solid rgba(255,255,255,0.02);
+    box-shadow: 0 34px 90px rgba(2,6,23,0.65);
+  }
+  .card.mid {
+    z-index: 1.5;
+    pointer-events: none;
+    filter: blur(0.2px);
+    box-shadow: 0 28px 70px rgba(2,6,23,0.66);
+    background: linear-gradient(180deg, rgba(14,19,30,0.94), rgba(9,13,20,0.96));
+  }
+
+  /* specific transforms that mimic the picture's offsets/rotations */
+  /* these are the default 'rest' transforms */
+  .card.back  { transform: translate3d(12px,24px,-120px) rotateZ(-6deg) rotateX(6deg); border-radius:18px; }
+  .card.mid   { transform: translate3d(8px,12px,-60px)  rotateZ(-3deg) rotateX(3deg); border-radius:18px; }
+  .card.front { transform: translate3d(0px,0px,0px)      rotateZ(0deg)  rotateX(0deg); }
+
+  /* content inside the front card */
+  .meta {
+    display:flex;
+    justify-content:space-between;
+    width:100%;
+    align-items:flex-start;
+  }
+  .left {
+    max-width: 60%;
+  }
+  .label {
+    color:#61f1c8;
+    font-weight:600;
+    font-size:12px;
+    letter-spacing:0.4px;
+  }
+  h1{
+    margin-top:8px;
+    font-size:20px;
+    line-height:1.05;
+    margin-bottom:6px;
+  }
+  .right {
+    text-align:right;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;
+  }
+  .amount { font-weight:700; font-size:16px; }
+  .box {
+    margin-top:16px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+    padding:12px;
+    border-radius:10px;
+    border:1px solid rgba(255,255,255,0.03);
+    font-size:13px;
+  }
+  .btn {
+    margin-top:18px;
+    display:block;
+    width:100%;
+    border:0;
+    padding:12px 0;
+    border-radius:10px;
+    background: linear-gradient(90deg,#00ffb0,#4ade80);
+    color:#00110a;
+    font-weight:700;
+    cursor:pointer;
+    box-shadow: 0 10px 30px rgba(0,255,176,0.16);
+  }
+  .muted { font-size:12px; color:rgba(255,255,255,0.5); margin-top:8px; text-align:center; }
+
+  /* floating status chip (overlapping front) */
+  .status {
+    position:absolute;
+    top:-24px;
+    left:-18px;
+    width:190px;
+    padding:10px 12px;
+    border-radius:12px;
+    background: rgba(0,0,0,0.56);
+    border:1px solid rgba(255,255,255,0.06);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 12px 36px rgba(2,6,23,0.6);
+    display:flex;
+    gap:10px;
+    align-items:center;
+    transform: translateZ(40px) rotateZ(-6deg) rotateX(2deg);
+  }
+  .status .ic{
+    width:40px;height:40px;border-radius:50%;
+    background:linear-gradient(135deg,#00ffb0,#4ade80);
+    display:grid;place-items:center;color:#001100;font-weight:800;
+    font-size:16px;
+  }
+
+  /* subtle depth cue under the stack */
+  .base-glow {
+    position:absolute;
+    left:22px; right:22px;
+    bottom:-28px;
+    height:38px;
+    border-radius:50%;
+    background: linear-gradient(90deg, rgba(0,255,176,0.08), rgba(107,93,214,0.08));
+    filter: blur(20px);
+    z-index:-1;
+    pointer-events:none;
+  }
+
+  /* small responsiveness */
+  @media (max-width:420px){
+    :root{--w:320px;--h:440px}
+    .status{width:170px; left:-14px; top:-20px}
+  }
+
+</style>
+</head>
+<body>
+  <div class="scene" id="scene">
+    <div class="glow"></div>
+
+    <div class="stack" id="stack">
+      <!-- back card (farthest, rotated/shifted) -->
+      <div class="card back" id="card-back" aria-hidden="true"></div>
+
+      <!-- mid card -->
+      <div class="card mid" id="card-mid" aria-hidden="true"></div>
+
+      <!-- front card with real content -->
+      <div class="card front" id="card-front">
+        <div class="status" id="status">
+          <div class="ic">S</div>
+          <div>
+            <div style="font-size:13px;font-weight:600">Payment</div>
+            <div style="font-size:12px;color:rgba(255,255,255,0.65)">Completed by Buyer</div>
+          </div>
+        </div>
+
+        <div style="width:100%; z-index:2;">
+          <div class="meta">
+            <div class="left">
+              <div class="label">Payment</div>
+              <h1>Submit proof • Verify</h1>
+            </div>
+            <div class="right">
+              <div style="font-size:12px;color:rgba(255,255,255,0.6)">Invoice Amount</div>
+              <div class="amount">0.28 BTC</div>
+            </div>
+          </div>
+
+          <div class="box">
+            <div style="display:flex;justify-content:space-between">
+              <span>Amount</span><strong>10,000</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:8px;color:rgba(255,255,255,0.6)">
+              <span>Rate</span><span>0.028 BTC</span>
+            </div>
+          </div>
+
+          <button class="btn">Continue</button>
+          <div class="muted">Terms and conditions apply</div>
+        </div>
+      </div>
+
+      <div class="base-glow"></div>
+    </div>
+  </div>
+
+<script>
+/*
+  Behaviour implemented:
+  - Mouse move on scene causes a 3D tilt. Each layer responds with a different depth multiplier.
+  - On mouse leave, everything eases back to original stacked positions.
+  - Also small parallax for the floating status chip (matches image: chip sits slightly rotated & above)
+*/
+
+const scene = document.getElementById('scene');
+const stack = document.getElementById('stack');
+const cardFront = document.getElementById('card-front');
+const cardMid = document.getElementById('card-mid');
+const cardBack = document.getElementById('card-back');
+const status = document.getElementById('status');
+
+let width = scene.clientWidth;
+let height = scene.clientHeight;
+
+function handleMove(e){
+  const rect = scene.getBoundingClientRect();
+  const x = (e.clientX - rect.left) - (rect.width/2); // -w/2 .. +w/2
+  const y = (e.clientY - rect.top)  - (rect.height/2);
+
+  // normalized (-1..1)
+  const nx = x / (rect.width/2);
+  const ny = y / (rect.height/2);
+
+  // global tilt for front card
+  const maxTilt = 14; // degrees
+  const tiltX = clamp(ny * maxTilt * -1, -maxTilt, maxTilt);
+  const tiltY = clamp(nx * maxTilt, -maxTilt, maxTilt);
+
+  // apply transforms with different depth multipliers
+  cardFront.style.transform = `translate3d(0px,0px,12px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) rotateZ(0deg)`;
+  cardFront.style.boxShadow = `0 ${24 + Math.abs(nx)*8}px ${60 + Math.abs(ny)*40}px rgba(2,6,23,0.7)`;
+
+  // mid responds less and shifts with some translate
+  const midTiltX = tiltX * 0.55;
+  const midTiltY = tiltY * 0.55;
+  const midTranslateX = nx * -10;
+  const midTranslateY = ny * -10 + 12;
+  cardMid.style.transform = `translate3d(${midTranslateX}px, ${midTranslateY}px, -60px) rotateX(${midTiltX}deg) rotateY(${midTiltY}deg) rotateZ(-3deg)`;
+
+  // back responds even less, rotated more in Z to keep perspective
+  const backTiltX = tiltX * 0.28;
+  const backTiltY = tiltY * 0.28;
+  const backTranslateX = nx * -18;
+  const backTranslateY = ny * -22 + 24;
+  cardBack.style.transform = `translate3d(${backTranslateX}px, ${backTranslateY}px, -120px) rotateX(${backTiltX}deg) rotateY(${backTiltY}deg) rotateZ(-6deg)`;
+
+  // status chip small counter movement for parallax
+  const statusTx = nx * -8;
+  const statusTy = ny * -6;
+  status.style.transform = `translateZ(40px) translate(${statusTx}px, ${statusTy}px) rotateZ(-6deg) rotateX(2deg)`;
+}
+
+function handleLeave(){
+  // reset to default restful stacked positions
+  cardFront.style.transform = `translate3d(0px,0px,12px) rotateX(0deg) rotateY(0deg) rotateZ(0deg)`;
+  cardFront.style.boxShadow = `0 18px 50px rgba(2,6,23,0.7)`;
+  cardMid.style.transform = `translate3d(8px,12px,-60px)  rotateX(3deg) rotateY(0deg) rotateZ(-3deg)`;
+  cardBack.style.transform = `translate3d(12px,24px,-120px) rotateX(6deg) rotateY(0deg) rotateZ(-6deg)`;
+  status.style.transform = `translateZ(40px) rotateZ(-6deg) rotateX(2deg)`;
+}
+
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+
+scene.addEventListener('mousemove', handleMove);
+scene.addEventListener('touchmove', (ev) => {
+  const t = ev.touches[0];
+  if(t) handleMove(t);
+}, {passive:true});
+scene.addEventListener('mouseleave', handleLeave);
+scene.addEventListener('touchend', handleLeave);
+
+/* small initial tweak so front is slightly popped */
+handleLeave();
+</script>
+</body>
+</html>

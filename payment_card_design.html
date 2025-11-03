@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Card</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            padding: 20px;
+        }
+
+        .card-container {
+            position: relative;
+            width: 380px;
+            perspective: 1000px;
+        }
+
+        .card-stack {
+            position: relative;
+        }
+
+        .card-layer {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 24px;
+            transition: transform 0.3s ease;
+        }
+
+        .card-layer-1 {
+            background: rgba(139, 255, 189, 0.4);
+            transform: translate(25px, 25px) rotate(4deg);
+            z-index: 1;
+        }
+
+        .card-layer-2 {
+            background: rgba(139, 255, 189, 0.6);
+            transform: translate(12px, 12px) rotate(2deg);
+            z-index: 2;
+        }
+
+        .card-main {
+            position: relative;
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            z-index: 3;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .account-type {
+            display: flex;
+            gap: 12px;
+        }
+
+        .type-btn {
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .type-btn.active {
+            background: rgba(139, 255, 189, 0.15);
+            border-color: rgba(139, 255, 189, 0.3);
+            color: #8bffbd;
+        }
+
+        .card-logo {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .balance-section {
+            margin-bottom: 35px;
+        }
+
+        .balance-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 8px;
+        }
+
+        .balance-amount {
+            font-size: 36px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -1px;
+        }
+
+        .account-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            padding-bottom: 28px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-label {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .info-value {
+            font-size: 14px;
+            color: #fff;
+            font-weight: 500;
+        }
+
+        .verification-section {
+            margin-bottom: 28px;
+        }
+
+        .verification-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .check-icon {
+            width: 32px;
+            height: 32px;
+            background: rgba(139, 255, 189, 0.15);
+            border: 2px solid rgba(139, 255, 189, 0.3);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #8bffbd;
+            font-size: 14px;
+        }
+
+        .verification-info {
+            flex: 1;
+        }
+
+        .verification-title {
+            font-size: 13px;
+            color: #fff;
+            margin-bottom: 2px;
+        }
+
+        .verification-subtitle {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .terms-section {
+            margin-bottom: 24px;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .terms-text {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.5);
+            line-height: 1.6;
+        }
+
+        .terms-link {
+            color: #8bffbd;
+            text-decoration: none;
+        }
+
+        .continue-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #8bffbd 0%, #6ee7a5 100%);
+            border: none;
+            border-radius: 14px;
+            color: #000;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .continue-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(139, 255, 189, 0.3);
+        }
+
+        .continue-btn:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 480px) {
+            .card-container {
+                width: 100%;
+                max-width: 380px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="card-container">
+        <div class="card-stack">
+            <div class="card-layer card-layer-1"></div>
+            <div class="card-layer card-layer-2"></div>
+            
+            <div class="card-main">
+                <div class="card-header">
+                    <div class="account-type">
+                        <button class="type-btn active">💼 Per</button>
+                        <button class="type-btn">🏢 Bud</button>
+                    </div>
+                    <div class="card-logo">💳</div>
+                </div>
+
+                <div class="balance-section">
+                    <div class="balance-label">Available Amount</div>
+                    <div class="balance-amount">0.26</div>
+                </div>
+
+                <div class="account-info">
+                    <div class="info-item">
+                        <span class="info-label">xxxxx</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">BTC</span>
+                        <span class="info-value">0.65 ~</span>
+                    </div>
+                </div>
+
+                <div class="verification-section">
+                    <div class="verification-item">
+                        <div class="check-icon">✓</div>
+                        <div class="verification-info">
+                            <div class="verification-title">Payment</div>
+                            <div class="verification-subtitle">xxxx-xx-xxx</div>
+                        </div>
+                    </div>
+
+                    <div class="verification-item">
+                        <div class="check-icon">✓</div>
+                        <div class="verification-info">
+                            <div class="verification-title">Refund Proof</div>
+                            <div class="verification-subtitle">xxxxx-xx-xxxx</div>
+                        </div>
+                    </div>
+
+                    <div class="verification-item">
+                        <div class="check-icon">✓</div>
+                        <div class="verification-info">
+                            <div class="verification-title">Verifying Proof</div>
+                            <div class="verification-subtitle">xxxxxx ~ xxxxxx</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="terms-section">
+                    <p class="terms-text">
+                        <a href="#" class="terms-link">T&M Conditions</a>
+                    </p>
+                </div>
+
+                <button class="continue-btn">Continue</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

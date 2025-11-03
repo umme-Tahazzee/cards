@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Realistic 3D Layered UI</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 20%, #0c1120, #01040a);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      perspective: 1200px;
+      overflow: hidden;
+    }
+
+    .stack {
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateY(-25deg) rotateX(10deg);
+      transition: transform 0.6s ease;
+    }
+
+    .stack:hover {
+      transform: rotateY(-15deg) rotateX(6deg);
+    }
+
+    .card {
+      position: absolute;
+      width: 340px;
+      height: 220px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #121828, #0a0f19);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+      transform-style: preserve-3d;
+      overflow: hidden;
+      transition: all 0.5s ease;
+      color: #fff;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(0,255,200,0.2), transparent 70%);
+      pointer-events: none;
+    }
+
+    /* stacking positions */
+    .card:nth-child(1) { transform: translateZ(0px) translateY(0px); z-index: 4; }
+    .card:nth-child(2) { transform: translateZ(-30px) translateY(20px) rotateX(5deg); z-index: 3; opacity: 0.92; }
+    .card:nth-child(3) { transform: translateZ(-60px) translateY(40px) rotateX(10deg); z-index: 2; opacity: 0.85; }
+    .card:nth-child(4) { transform: translateZ(-90px) translateY(60px) rotateX(15deg); z-index: 1; opacity: 0.78; }
+
+    /* glowing edges animation */
+    @keyframes pulseGlow {
+      0% { box-shadow: 0 0 10px rgba(0,255,176,0.2); }
+      50% { box-shadow: 0 0 25px rgba(0,255,176,0.5); }
+      100% { box-shadow: 0 0 10px rgba(0,255,176,0.2); }
+    }
+
+    .card.top {
+      animation: pulseGlow 3s infinite ease-in-out;
+    }
+
+    /* card inner content */
+    .content {
+      position: relative;
+      padding: 20px;
+      z-index: 2;
+    }
+
+    .content .title {
+      font-size: 13px;
+      color: #4ef7c3;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+
+    .content h2 {
+      font-size: 20px;
+      margin-top: 5px;
+    }
+
+    .details {
+      background: rgba(255,255,255,0.05);
+      margin-top: 15px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 13px;
+    }
+
+    .button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 10px 0;
+      border: none;
+      background: linear-gradient(90deg, #00ffb0, #4ade80);
+      color: #000;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-3px);
+    }
+
+    /* floating badge */
+    .badge {
+      position: absolute;
+      top: -35px;
+      left: -20px;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      border: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(6px);
+      animation: float 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-6px); }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="stack" id="stack">
+    <div class="card top">
+      <div class="badge">Payment Completed ✅</div>
+      <div class="content">
+        <div class="title">Transaction</div>
+        <h2>BTC Transfer</h2>
+        <div class="details">
+          <div class="row"><span>Amount:</span><span>0.25 BTC</span></div>
+          <div class="row"><span>Receiver:</span><span>@crypto_user</span></div>
+        </div>
+        <button class="button">View Details</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="content">
+        <div class="title">Invoice</div>
+        <h2>Verification Pending</h2>
+        <div class="details">
+          <div class="row"><span>Amount:</span><span>$1,250</span></div>
+          <div class="row"><span>Status:</span><span>Awaiting Proof</span></div>
+        </div>
+        <button class="button">Verify Now</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="content">
+        <div class="title">Wallet</div>
+        <h2>Security Alert</h2>
+        <div class="details">
+          <div class="row"><span>Login:</span><span>New Device</span></div>
+          <div class="row"><span>Location:</span><span>Singapore</span></div>
+        </div>
+        <button class="button">Check Activity</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="content">
+        <div class="title">Settings</div>
+        <h2>Auto Backup</h2>
+        <div class="details">
+          <div class="row"><span>Status:</span><span>Enabled</span></div>
+          <div class="row"><span>Last Sync:</span><span>2 hrs ago</span></div>
+        </div>
+        <button class="button">Manage</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const stack = document.getElementById('stack');
+
+    stack.addEventListener('mousemove', (e) => {
+      const rect = stack.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const midX = rect.width / 2;
+      const midY = rect.height / 2;
+      const rotateY = ((x - midX) / 20).toFixed(2);
+      const rotateX = ((midY - y) / 20).toFixed(2);
+      stack.style.transform = `rotateY(${rotateY}deg) rotateX(${rotateX}deg)`;
+    });
+
+    stack.addEventListener('mouseleave', () => {
+      stack.style.transform = 'rotateY(-25deg) rotateX(10deg)';
+    });
+  </script>
+</body>
+</html>

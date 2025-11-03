@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Layered Cards</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top left, #0b0f19, #020409);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      perspective: 1200px;
+    }
+
+    .stack-container {
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateY(-25deg) rotateX(10deg);
+      transition: transform 0.6s ease;
+    }
+
+    .stack-container:hover {
+      transform: rotateY(-15deg) rotateX(5deg);
+    }
+
+    .card {
+      position: absolute;
+      width: 320px;
+      height: 200px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #1a2235, #0b0f19);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      transform-style: preserve-3d;
+      overflow: hidden;
+      transition: all 0.6s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 600;
+      font-size: 20px;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(0, 255, 176, 0.25), transparent 60%);
+      pointer-events: none;
+    }
+
+    /* 4 stacked layers */
+    .card:nth-child(1) {
+      transform: translateZ(0px) translateY(0px) rotateX(0deg);
+      background: linear-gradient(135deg, #1a1f3c, #101520);
+      z-index: 4;
+    }
+
+    .card:nth-child(2) {
+      transform: translateZ(-30px) translateY(20px) rotateX(4deg);
+      z-index: 3;
+      opacity: 0.9;
+    }
+
+    .card:nth-child(3) {
+      transform: translateZ(-60px) translateY(40px) rotateX(8deg);
+      z-index: 2;
+      opacity: 0.8;
+    }
+
+    .card:nth-child(4) {
+      transform: translateZ(-90px) translateY(60px) rotateX(12deg);
+      z-index: 1;
+      opacity: 0.7;
+    }
+
+    /* glowing border animation */
+    @keyframes glow {
+      0% { box-shadow: 0 0 15px rgba(0, 255, 176, 0.2); }
+      50% { box-shadow: 0 0 25px rgba(0, 255, 176, 0.5); }
+      100% { box-shadow: 0 0 15px rgba(0, 255, 176, 0.2); }
+    }
+
+    .card.top {
+      animation: glow 4s ease-in-out infinite;
+    }
+
+    /* subtle floating effect */
+    @keyframes float {
+      0% { transform: translateZ(0px) translateY(0px) rotateX(0deg); }
+      50% { transform: translateZ(15px) translateY(-10px) rotateX(2deg); }
+      100% { transform: translateZ(0px) translateY(0px) rotateX(0deg); }
+    }
+
+    .stack-container:hover .card.top {
+      animation: float 3s ease-in-out infinite alternate;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="stack-container" id="stack">
+    <div class="card top">Card 1</div>
+    <div class="card">Card 2</div>
+    <div class="card">Card 3</div>
+    <div class="card">Card 4</div>
+  </div>
+
+  <script>
+    const stack = document.getElementById('stack');
+
+    stack.addEventListener('mousemove', (e) => {
+      const rect = stack.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const midX = rect.width / 2;
+      const midY = rect.height / 2;
+      const rotateY = ((x - midX) / 25).toFixed(2);
+      const rotateX = ((midY - y) / 25).toFixed(2);
+      stack.style.transform = `rotateY(${rotateY}deg) rotateX(${rotateX}deg)`;
+    });
+
+    stack.addEventListener('mouseleave', () => {
+      stack.style.transform = 'rotateY(-25deg) rotateX(10deg)';
+    });
+  </script>
+</body>
+</html>
